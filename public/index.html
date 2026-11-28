@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizme – live quizzes for any room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f7; --ink:#101426; --muted:#5b6279; --card:#fff; --line:#d9deea;
+  --c0:#e8384f; --c1:#2563eb; --c2:#f2a900; --c3:#12a36b; --accent:#101426;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1120; --ink:#f1f3fa; --muted:#9aa2bd; --card:#181c33; --line:#2a2f4d; --accent:#f1f3fa}
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+#app{max-width:980px;margin:0 auto;padding:28px 20px 60px;min-height:100vh}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.05}
+.logo{font-weight:800;font-size:28px;letter-spacing:-.04em;display:inline-flex;align-items:center;gap:8px}
+.logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px 10px 10px 2px;background:var(--c1);color:#fff;font-style:normal;font-size:22px}
+.hero{padding:56px 0 28px}
+.hero h1{font-size:clamp(44px,9vw,92px);font-weight:800;max-width:11ch}
+.hero p{color:var(--muted);max-width:44ch;font-size:20px;margin:18px 0 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px}
+.card h2{font-size:26px;margin-bottom:14px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:10px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:14px 22px;background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.block{width:100%}
+.err{color:var(--c0);min-height:1.4em;margin:6px 0 0;font-weight:600}
+.pin{font-size:clamp(56px,14vw,128px);font-weight:800;letter-spacing:.06em;line-height:1;margin:10px 0}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600}
+.center{text-align:center}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:16px 0}
+.bar b{display:block;height:100%;background:var(--ink);width:100%;transform-origin:left;animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.q{font-size:clamp(26px,5vw,46px);font-weight:800;margin:18px 0 26px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;padding:22px 18px;color:#fff;font-weight:700;font-size:20px;text-align:left;cursor:pointer;min-height:92px}
+.opt .s{font-size:28px;width:34px;text-align:center}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2);color:#1a1300}.c3{background:var(--c3)}
+div.opt{cursor:default}
+.stat{display:flex;gap:14px;align-items:flex-end;height:180px;margin:20px 0}
+.stat div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-weight:800}
+.stat span{display:block;width:100%;border-radius:10px 10px 0 0;min-height:6px}
+.lb{list-style:none;padding:0;margin:18px 0}
+.lb li{display:flex;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:8px;font-weight:700}
+.big{font-size:clamp(40px,10vw,84px);font-weight:800}
+.good{color:var(--c3)}.bad{color:var(--c0)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:40px 0}
+.podium div{width:30%;max-width:200px;border-radius:14px 14px 0 0;padding:14px 8px;text-align:center;font-weight:800;color:#fff}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.qcard .o{display:flex;gap:10px;align-items:center}
+.qcard .o input[type=radio]{width:22px;height:22px;margin:0 0 10px;accent-color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.bar b{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s = io();
+const app = document.getElementById('app');
+const SHAPES = ['▲','◆','●','■'];
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'class') e.className = attrs[k];
+    else if (attrs[k] !== false) e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(x => e.append(x && x.nodeType ? x : document.createTextNode(x ?? '')));
+  return e;
+};
+const show = (...n) => app.replaceChildren(...n);
+const logo = () => h('div', { class: 'logo' }, h('i', {}, '?'), 'Quizme');
+const timerBar = t => h('div', { class: 'bar' }, h('b', { style: `animation-duration:${t}s` }));
+let role = null, myName = '', lobbyEl = null, startBtn = null, ansEl = null;
+
+/* ---------- Home ---------- */
+function home() {
+  role = null;
+  const pin = h('input', { placeholder: 'Game PIN', inputmode: 'numeric', maxlength: 6, 'aria-label': 'Game PIN' });
+  const name = h('input', { placeholder: 'Nickname', maxlength: 16, 'aria-label': 'Nickname' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const join = () => s.emit('player:join', { pin: pin.value, name: name.value }, r => {
+    if (r.error) return err.textContent = r.error;
+    role = 'player'; myName = r.name; waiting();
+  });
+  name.addEventListener('keydown', e => e.key === 'Enter' && join());
+  show(
+    logo(),
+    h('section', { class: 'hero' }, h('h1', {}, 'Quiz the whole room.'), h('p', {}, 'Write a quiz, share the PIN, and everyone answers on their own phone. Fastest right answer wins.')),
+    h('div', { class: 'row' },
+      h('div', { class: 'card' }, h('h2', {}, 'Join a game'), pin, name, h('button', { class: 'btn block', onclick: join }, 'Join game'), err),
+      h('div', { class: 'card' }, h('h2', {}, 'Host a game'), h('p', { class: 'muted' }, 'Build a quiz in a minute and show it on the big screen.'), h('button', { class: 'btn block', onclick: builder }, 'Create a quiz'))
+    )
+  );
+}
+
+/* ---------- Quiz builder ---------- */
+const blank = () => ({ text: '', options: ['', '', '', ''], correct: 0, time: 20 });
+const SAMPLE = [
+  { text: 'Which planet is closest to the Sun?', options: ['Venus', 'Mercury', 'Mars', 'Earth'], correct: 1, time: 15 },
+  { text: 'How many continents are there?', options: ['5', '6', '7', '8'], correct: 2, time: 15 },
+  { text: 'What is the capital of Pakistan?', options: ['Karachi', 'Lahore', 'Islamabad', 'Peshawar'], correct: 2, time: 15 }
+];
+let qs = [blank()];
+function builder() {
+  const list = h('div'), err = h('p', { class: 'err', role: 'alert' });
+  const draw = () => list.replaceChildren(...qs.map((q, qi) => h('div', { class: 'qcard' },
+    h('div', { class: 'top' }, h('h3', {}, `Question ${qi + 1}`), qs.length > 1 ? h('button', { class: 'btn ghost', onclick: () => { qs.splice(qi, 1); draw(); } }, 'Remove') : ''),
+    h('input', { placeholder: 'Type your question', value: q.text, 'aria-label': 'Question', oninput: e => q.text = e.target.value }),
+    ...q.options.map((o, oi) => h('div', { class: 'o' },
+      h('input', { type: 'radio', name: 'c' + qi, checked: q.correct === oi, 'aria-label': `Option ${oi + 1} is correct`, onchange: () => q.correct = oi }),
+      h('input', { placeholder: `Option ${oi + 1}${oi > 1 ? ' (optional)' : ''}`, value: o, oninput: e => q.options[oi] = e.target.value }))),
+    h('label', { class: 'muted' }, 'Time to answer ', h('select', { onchange: e => q.time = +e.target.value }, [10, 15, 20, 30, 45, 60].map(t => h('option', { value: t, selected: q.time === t }, t + ' seconds'))))
+  )));
+  draw();
+  const host = () => {
+    const quiz = qs.map(q => {
+      const opts = q.options.map((o, i) => ({ o: o.trim(), i })).filter(x => x.o);
+      return { text: q.text, options: opts.map(x => x.o), correct: opts.findIndex(x => x.i === q.correct), time: q.time };
+    });
+    s.emit('host:create', quiz, r => {
+      if (r.error) return err.textContent = r.error;
+      role = 'host'; lobby(r.pin);
+    });
+  };
+  show(logo(), h('h1', { style: 'margin:30px 0 20px' }, 'Build your quiz'), list,
+    h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
+      h('button', { class: 'btn ghost', onclick: () => { qs.push(blank()); draw(); } }, 'Add question'),
+      h('button', { class: 'btn ghost', onclick: () => { qs = JSON.parse(JSON.stringify(SAMPLE)).map(q => (q.options.length < 4 && q.options.push(''), q)); draw(); } }, 'Load sample quiz'),
+      h('button', { class: 'btn', onclick: host }, 'Host this quiz')),
+    err);
+}
+
+/* ---------- Host ---------- */
+function lobby(pin) {
+  lobbyEl = h('div', { class: 'chips' }, h('span', { class: 'muted' }, 'Waiting for players…'));
+  startBtn = h('button', { class: 'btn', disabled: true, onclick: () => s.emit('host:start') }, 'Start game');
+  show(logo(), h('p', { class: 'muted', style: 'margin-top:40px' }, `Join at ${location.host} with PIN`), h('div', { class: 'pin' }, pin), lobbyEl, startBtn);
+}
+s.on('players', list => {
+  if (role !== 'host' || !lobbyEl) return;
+  lobbyEl.replaceChildren(...(list.length ? list.map(n => h('span', { class: 'chip' }, n)) : [h('span', { class: 'muted' }, 'Waiting for players…')]));
+  startBtn.disabled = !list.length;
+});
+
+s.on('question', q => {
+  const tiles = q.options.map((o, i) => (role === 'host'
+    ? h('div', { class: `opt c${i}` }, h('span', { class: 's' }, SHAPES[i]), o)
+    : h('button', { class: `opt c${i}`, onclick: () => { s.emit('player:answer', i); locked(); } }, h('span', { class: 's' }, SHAPES[i]), o)));
+  ansEl = h('span', { class: 'muted' }, role === 'host' ? '0 answered' : '');
+  show(h('div', { class: 'top' }, h('span', { class: 'muted' }, `Question ${q.i + 1} of ${q.total}`), ansEl), timerBar(q.time), h('h2', { class: 'q' }, q.text), h('div', { class: 'opts' }, tiles),
+    role === 'host' ? h('p', {}, h('button', { class: 'btn ghost', onclick: () => s.emit('host:skip') }, 'Skip timer')) : '');
+});
+s.on('answered', ({ n, total }) => { if (ansEl && role === 'host') ansEl.textContent = `${n} of ${total} answered`; });
+
+s.on('reveal', r => {
+  const max = Math.max(1, ...r.counts);
+  const next = h('button', { class: 'btn', onclick: () => s.emit('host:next') }, r.last ? 'Show final podium' : 'Next question');
+  show(h('h2', { class: 'q' }, 'Results'),
+    h('div', { class: 'stat' }, r.counts.map((c, i) => h('div', { style: r.correct === i ? '' : 'opacity:.35' }, c, h('span', { class: `c${i}`, style: `height:${(c / max) * 130 + 6}px` }), SHAPES[i] + (r.correct === i ? ' ✓' : '')))),
+    h('h3', {}, 'Top players'), h('ol', { class: 'lb' }, r.board.map(p => h('li', {}, h('span', {}, p.name), h('span', {}, p.score)))), next);
+});
+
+/* ---------- Player ---------- */
+function waiting() { show(logo(), h('div', { class: 'center', style: 'margin-top:90px' }, h('div', { class: 'big' }, `You're in, ${myName}!`), h('p', { class: 'muted' }, 'Watch the main screen. The game starts soon.'))); }
+function locked() { show(h('div', { class: 'center', style: 'margin-top:110px' }, h('div', { class: 'big' }, 'Answer locked'), h('p', { class: 'muted' }, 'Waiting for everyone else…'))); }
+s.on('result', r => {
+  if (role !== 'player') return;
+  show(h('div', { class: 'center', style: 'margin-top:90px' },
+    h('div', { class: `big ${r.correct ? 'good' : 'bad'}` }, r.correct ? 'Correct!' : r.answered ? 'Not this time' : 'Out of time'),
+    h('p', { style: 'font-size:28px;font-weight:800' }, r.correct ? `+${r.gain} points` : 'Keep going'),
+    r.streak > 1 ? h('p', {}, `${r.streak} correct in a row`) : '',
+    h('p', { class: 'muted' }, `Total: ${r.score}`)));
+});
+
+/* ---------- End ---------- */
+s.on('end', ({ board }) => {
+  const top = board.slice(0, 3), order = [1, 0, 2].filter(i => top[i]), hts = [150, 210, 110], cols = ['c1', 'c2', 'c0'];
+  const me = board.findIndex(p => p.name === myName);
+  show(logo(), h('h1', { style: 'margin-top:30px' }, 'Final results'),
+    role === 'player' && me >= 0 ? h('p', { class: 'muted' }, `You finished #${me + 1} with ${board[me].score} points.`) : '',
+    h('div', { class: 'podium' }, order.map(i => h('div', { class: cols[i], style: `height:${hts[i]}px` }, ['1st', '2nd', '3rd'][i], h('br'), top[i].name, h('br'), top[i].score))),
+    h('ol', { class: 'lb' }, board.map(p => h('li', {}, h('span', {}, p.name), h('span', {}, p.score)))),
+    h('button', { class: 'btn', onclick: () => location.reload() }, 'Play again'));
+});
+s.on('closed', () => { if (role) { alert('The host left. This game is over.'); location.reload(); } });
+
+home();
+</script>
+</body>
+</html>
